@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ribera - Setor Locação</title>
+    
+    <!-- Estilos e Identidade -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    
+    <!-- 1. CONEXÃO COM O BANCO DE DADOS (SUPABASE) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- 2. BIBLIOTECA GERADORA DE PDF (ESSENCIAL PARA O BOTÃO FUNCIONAR) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        /* ESTILOS ESPECÍFICOS DO DASHBOARD (KANBAN) */
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding-bottom: 50px;
+        }
+        
+        .coluna-status {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            border-top: 4px solid #ccc;
+            min-height: 300px;
+        }
+
+        /* Cores das Colunas */
+        .col-disponivel { border-top-color: #28a745; background-color: #f1fff4; } /* Verde */
+        .col-visita { border-top-color: #17a2b8; background-color: #f0fcff; }     /* Azul Claro */
+        .col-analise { border-top-color: #ffc107; background-color: #fffdf5; }    /* Amarelo */
+        .col-aprovado { border-top-color: #007bff; background-color: #f0f7ff; }   /* Azul Forte */
+        .col-alugado { border-top-color: #343a40; background-color: #e9ecef; }    /* Cinza/Preto */
+
+        .dashboard-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 8px;
+        }
+        
+        .counter {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #333;
+        }
+
+        /* Card Miniatura */
+        .card-mini {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            border-left: 3px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card-mini:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card-mini strong { 
+            display: block; 
+            color: #333; 
+            font-size: 0.95rem; 
+            margin-bottom: 4px;
+        }
+        
+        .tag-tipo { 
+            font-size: 0.7rem; 
+            background: #eee; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            float: right; 
+            color: #666;
+        }
+        
+        /* Botões dos Cards */
+        .btn-mini {
+            background: #333; color: white; border: none; 
+            padding: 8px; border-radius: 4px; cursor: pointer; 
+            font-size: 0.75rem; margin-top: 8px; width: 100%;
+            font-weight: 600; text-transform: uppercase;
+        }
+        .btn-mini:hover { opacity: 0.9; }
+        .btn-pdf { background-color: #dc3545; } /* Vermelho para PDF */
+        .btn-green { background-color: #28a745; } /* Verde para Ações */
+        .btn-yellow { background-color: #ffc107; color: #000; } /* Amarelo para Voltar */
+        
+        /* Área de Importação */
+        .import-box {
+            background-color: #e8f5e9;
+            border: 2px dashed #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        /* 3. IMAGEM OCULTA PARA O PDF PEGAR */
+        #logoParaPdf { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" style="max-width: 1600px;"> 
+        
+        <header>
+            <div class="logo-area">
+                <img src="RIBERA.png" alt="Logo Ribera" class="logo-img">
+            </div>
+            <a href="index.html" style="display:block; text-align:center; color:#666; font-size:0.8rem; text-decoration:none; margin-top:5px; padding: 5px;">
+                ⬅ Voltar ao Menu Inicial
+            </a>
+        </header>
+
+        <main>
+            <!-- Esta imagem não aparece na tela, mas o JS usa ela para criar o PDF -->
+            <img src="RIBERA.png" id="logoParaPdf" alt="Logo Oculto">
+
+            <!-- Painel de Importação -->
+            <div class="import-box">
+                <h3 style="color: #1b5e20; font-size:1.1rem; margin-bottom:10px;">📂 Gestão de Imóveis (Upload CSV)</h3>
+                <p style="font-size: 0.8rem; color: #555; margin-bottom: 15px;">
+                    <strong>Ordem das Colunas no Excel:</strong><br>
+                    1. REF (Código) | 2. CEP | 3. Endereço | 4. Tipo | 5. Modalidade<br>
+                    6. Aluguel | 7. IPTU | 8. Condomínio
+                </p>
+                
+                <input type="file" id="csvInput" accept=".csv" style="display: none;" onchange="importarCSV(this)">
+                <label for="csvInput" style="background:#2e7d32; color:white; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold;">
+                    📤 Selecionar Arquivo CSV
+                </label>
+                
+                <div id="msgImportacao" style="margin-top: 15px; font-size: 0.9rem; font-weight: bold;"></div>
+            </div>
+
+            <h2 style="border-left: 5px solid #333; padding-left: 10px; margin-bottom: 20px;">
+                📊 Visão Geral da Carteira
+            </h2>
+            
+            <!-- DASHBOARD KANBAN -->
+            <div class="dashboard-grid">
+                
+                <!-- 1. DISPONÍVEIS -->
+                <div class="coluna-status col-disponivel">
+                    <div class="dashboard-title">
+                        ✅ Disponíveis <span class="counter" id="count-disponivel">0</span>
+                    </div>
+                    <div id="listaDisponiveis">
+                        <p style="text-align:center; color:#999; font-size:0.8rem;">Carregando...</p>
+                    </div>
+                </div>
+
+                <!-- 2. EM VISITA -->
+                <div class="coluna-status col-visita">
+                    <div class="dashboard-title">
+                        📅 Visita / Reserva <span class="counter" id="count-visita">0</span>
+                    </div>
+                    <div id="listaVisita"></div>
+                </div>
+
+                <!-- 3. EM ANÁLISE -->
+                <div class="coluna-status col-analise">
+                    <div class="dashboard-title">
+                        ⏳ Em Análise <span class="counter" id="count-analise">0</span>
+                    </div>
+                    <div id="listaAnalise"></div>
+                </div>
+
+                <!-- 4. APROVADOS (CONTRATO) -->
+                <div class="coluna-status col-aprovado">
+                    <div class="dashboard-title">
+                        📄 Contratos / Aprov. <span class="counter" id="count-aprovado">0</span>
+                    </div>
+                    <div id="listaAprovados"></div>
+                </div>
+
+                <!-- 5. ALUGADOS -->
+                <div class="coluna-status col-alugado">
+                    <div class="dashboard-title">
+                        🔑 Alugados <span class="counter" id="count-alugado">0</span>
+                    </div>
+                    <div id="listaAlugados"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- CARGA DO SCRIPT PRINCIPAL -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ribera - Área do Corretor</title>
+    
+    <!-- Estilos e Identidade -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <meta name="theme-color" content="#E60000">
+    
+    <!-- CONEXÃO COM O BANCO DE DADOS (SUPABASE) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo-area">
+                <img src="RIBERA.png" alt="Logo Ribera" class="logo-img">
+            </div>
+            <a href="index.html" style="display:block; text-align:center; color:#666; font-size:0.8rem; text-decoration:none; margin-top:5px; padding: 5px;">
+                ⬅ Voltar ao Menu Inicial
+            </a>
+        </header>
+
+        <main>
+            <!-- SEÇÃO 1: VERIFICAÇÃO DE IMÓVEL -->
+            <section id="check-imovel">
+                <h2>1. Consultar Imóvel</h2>
+                <div class="card">
+                    <div class="form-group">
+                        <label>Qual imóvel você quer verificar?</label>
+                        <input type="text" id="imovelInput" list="listaImoveis" placeholder="Digite o código ou nome do prédio..." autocomplete="off">
+                        <datalist id="listaImoveis"></datalist>
+                    </div>
+                    <button class="btn-primary btn-secondary" onclick="verificarFila()">🔍 Verificar Disponibilidade</button>
+                    
+                    <div id="resultadoFila" style="margin-top: 15px; display: none;"></div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 2: NOVA PROPOSTA -->
+            <section id="cadastro-cliente">
+                <h2 style="margin-top: 30px;">2. Iniciar Nova Proposta</h2>
+                
+                <!-- BLOCO A: DADOS DO CORRETOR -->
+                <div class="card" style="background-color: #f0f8ff; border-left: 5px solid #007bff;">
+                    <h3 style="font-size: 1rem; margin-bottom: 15px; color: #0056b3; display:flex; align-items:center; gap:5px;">
+                        👤 SEUS DADOS <span style="font-size:0.8rem; font-weight:normal; color:#666;">(Para retorno)</span>
+                    </h3>
+                    <div class="form-group">
+                        <label>Seu Nome</label>
+                        <input type="text" id="nomeCorretor" placeholder="Ex: Carlos Oliveira">
+                    </div>
+                    <div class="form-group">
+                        <label>Seu WhatsApp</label>
+                        <input type="tel" id="zapCorretor" placeholder="(XX) 99999-9999" inputmode="tel">
+                    </div>
+                </div>
+
+                <!-- BLOCO B: DADOS DO CLIENTE -->
+                <div class="card" style="border-top: 5px solid #E60000;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: #E60000; font-weight:800;">
+                        📋 CADASTRO DO CLIENTE
+                    </h3>
+                    <form id="formCadastro">
+                        
+                        <!-- Seletores -->
+                        <div style="background:#f9f9f9; padding:10px; border-radius:5px; margin-bottom:15px; border:1px solid #eee;">
+                            <div style="display: flex; gap: 10px;">
+                                <div style="flex: 1;">
+                                    <label style="font-size:0.8rem;">Pessoa</label>
+                                    <select id="tipoPessoa">
+                                        <option value="Física">Física</option>
+                                        <option value="Jurídica">Jurídica</option>
+                                    </select>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label style="font-size:0.8rem;">Finalidade</label>
+                                    <select id="tipoImovel" onchange="atualizarRegrasFormulario()">
+                                        <option value="Residencial">Residencial</option>
+                                        <option value="Comercial">Comercial</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de Pessoas -->
+                        <div id="listaProponentes">
+                            <div class="proponente-card principal">
+                                <div class="proponente-header" style="color:#333;">👤 Titular do Contrato</div>
+                                <div class="form-group">
+                                    <label>Nome Completo <span style="color:red">*</span></label>
+                                    <input type="text" class="inputNome" required placeholder="Nome do Cliente">
+                                </div>
+                                <div class="form-group">
+                                    <label>CPF ou CNPJ <span style="color:red">*</span></label>
+                                    <input type="tel" class="inputDoc" required placeholder="Apenas números" inputmode="numeric">
+                                </div>
+                                <div class="form-group">
+                                    <label>Celular <span style="color:red">*</span></label>
+                                    <input type="tel" class="inputCel" required placeholder="(XX) 99999-9999" inputmode="tel">
+                                </div>
+                                <div class="form-group">
+                                    <label>E-mail (Obrigatório) <span style="color:red">*</span></label>
+                                    <input type="email" class="inputEmail" required placeholder="cliente@email.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnAddPessoa" class="btn-add-person" onclick="adicionarProponente()">
+                            ➕ Incluir Conjuge/Compositor de Renda
+                        </button>
+                        
+                        <hr style="border:0; border-top:1px solid #eee; margin:20px 0;">
+
+                        <button type="button" class="btn-primary" onclick="enviarProposta()">
+                            🚀 ENVIAR PARA ANÁLISE
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 3: MEUS PROCESSOS -->
+            <section>
+                <h2 style="margin-top: 30px;">Meus Processos</h2>
+                <div class="card" id="listaProcessos">
+                    <p style="text-align:center; color:#999; padding: 20px;">Carregando seus processos...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

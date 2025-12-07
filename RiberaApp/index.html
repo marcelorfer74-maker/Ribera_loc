@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ribera Locação Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <!-- Ícone para iPhone/iOS -->
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <style>
+        /* Estilos exclusivos da tela de abertura */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #fff;
+            padding: 20px;
+        }
+        .welcome-logo {
+            width: 180px;
+            margin-bottom: 40px;
+        }
+        .role-button {
+            width: 100%;
+            max-width: 320px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            text-decoration: none;
+            color: #333;
+        }
+        .role-button:hover, .role-button:active {
+            transform: scale(0.98);
+            border-color: var(--accent-color);
+            background-color: #fafafa;
+        }
+        .role-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            width: 50px;
+            text-align: center;
+        }
+        .role-info h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+        .role-info p {
+            margin: 5px 0 0 0;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .footer-version {
+            margin-top: 40px;
+            font-size: 0.75rem;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-screen">
+        <img src="RIBERA.png" alt="Logo Ribera" class="welcome-logo">
+        
+        <h2 style="margin-bottom: 20px; font-size: 1.2rem; color: #444;">Selecione seu perfil:</h2>
+
+        <!-- Botão 1: Corretor -->
+        <a href="corretor.html" class="role-button">
+            <div class="role-icon">🏠</div>
+            <div class="role-info">
+                <h3>Corretor de Imóveis</h3>
+                <p>Consultar imóveis e enviar propostas</p>
+            </div>
+        </a>
+
+        <!-- Botão 2: Seguros -->
+        <a href="seguros.html" class="role-button">
+            <div class="role-icon">🛡️</div>
+            <div class="role-info">
+                <h3>Corretor de Seguros</h3>
+                <p>Analisar fichas e aprovar fiança</p>
+            </div>
+        </a>
+
+        <!-- Botão 3: Admin -->
+        <a href="admin.html" class="role-button">
+            <div class="role-icon">📁</div>
+            <div class="role-info">
+                <h3>Administrativo</h3>
+                <p>Setor de Locação e Contratos</p>
+            </div>
+        </a>
+
+        <div class="footer-version">Ribera Hub v1.0</div>
+    </div>
+
+</body>
+</html>

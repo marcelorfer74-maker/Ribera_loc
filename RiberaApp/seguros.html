@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ribera - Painel Seguros</title>
+    
+    <!-- Estilos e Identidade -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    
+    <!-- CONEXÃO COM O BANCO DE DADOS (SUPABASE) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        /* Estilos específicos desta tela */
+        .card-analise {
+            border-left: 5px solid var(--accent-color);
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-aprovar { background-color: var(--success-color); color: white; flex: 1; border:none; padding:12px; border-radius:4px; cursor:pointer; font-weight: bold;}
+        .btn-reprovar { background-color: #dc3545; color: white; flex: 1; border:none; padding:12px; border-radius:4px; cursor:pointer; font-weight: bold;}
+        
+        .identificacao-box {
+            background-color: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Cabeçalho -->
+        <header>
+            <div class="logo-area">
+                <img src="RIBERA.png" alt="Logo Ribera" class="logo-img">
+            </div>
+            <a href="index.html" style="display:block; text-align:center; color:#666; font-size:0.8rem; text-decoration:none; margin-top:5px;">
+                ⬅ Voltar ao Menu Inicial
+            </a>
+        </header>
+
+        <main>
+            <!-- IDENTIFICAÇÃO DO ANALISTA (Salvo na memória pelo app.js) -->
+            <div class="identificacao-box">
+                <h3 style="font-size: 1rem; margin-bottom: 10px;">🛡️ Quem está analisando?</h3>
+                <div class="form-group">
+                    <label>Seu Nome (Corretor de Seguros)</label>
+                    <input type="text" id="nomeAnalista" placeholder="Ex: Ana Souza">
+                </div>
+            </div>
+
+            <h2>🔍 Análises Pendentes</h2>
+            
+            <!-- LISTA PREENCHIDA AUTOMATICAMENTE PELO APP.JS -->
+            <div id="listaAnalises">
+                <p style="text-align: center; color: #888; margin-top: 20px;">Carregando análises...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- CARGA DO SCRIPT PRINCIPAL -->
+    <script src="app.js"></script>
+</body>
+</html>
